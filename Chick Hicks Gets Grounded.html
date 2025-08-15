@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightning McQueen vs Chick Hicks</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/></svg>');
+            z-index: -1;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: rgba(0, 0, 20, 0.85);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+            border: 4px solid #ffde59;
+            padding: 25px;
+            color: white;
+            text-align: center;
+        }
+        
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+            padding: 20px;
+            transition: all 0.5s ease;
+        }
+        
+        .active {
+            display: flex;
+        }
+        
+        h1 {
+            font-size: 3.5rem;
+            color: #ffde59;
+            text-shadow: 0 0 10px #ff5500, 0 0 20px #ff5500;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        
+        h2 {
+            font-size: 2.2rem;
+            color: #ffde59;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px rgba(255, 222, 89, 0.7);
+        }
+        
+        .characters {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .character {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 5px solid #ffde59;
+            box-shadow: 0 0 20px rgba(255, 222, 89, 0.7);
+            background: #222;
+            position: relative;
+        }
+        
+        .character img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .vs {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            color: #ff5500;
+            text-shadow: 0 0 10px rgba(255, 85, 0, 0.8);
+            background: rgba(0, 0, 0, 0.7);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #ffde59;
+        }
+        
+        .reason-box {
+            background: rgba(255, 222, 89, 0.15);
+            border: 2px solid #ffde59;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            width: 100%;
+            font-size: 1.4rem;
+            line-height: 1.6;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .ground-btn {
+            background: linear-gradient(to right, #ff5500, #ff0000);
+            color: white;
+        }
+        
+        .free-btn {
+            background: linear-gradient(to right, #00b300, #008000);
+            color: white;
+        }
+        
+        .replay-btn {
+            background: linear-gradient(to right, #1e90ff, #0066cc);
+            color: white;
+        }
+        
+        .quit-btn {
+            background: linear-gradient(to right, #666, #333);
+            color: white;
+        }
+        
+        .cry-box {
+            background: rgba(0, 100, 255, 0.2);
+            border: 2px solid #1e90ff;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            width: 100%;
+            font-size: 1.4rem;
+            line-height: 1.6;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+            color: #a0d0ff;
+        }
+        
+        .result-box {
+            background: rgba(0, 200, 100, 0.15);
+            border: 2px solid #00cc66;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            width: 100%;
+            font-size: 1.4rem;
+            line-height: 1.6;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .sound-control {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid #ffde59;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .sound-control i {
+            font-size: 24px;
+            color: #ffde59;
+        }
+        
+        .trophy {
+            font-size: 4rem;
+            margin: 20px 0;
+            color: #ffde59;
+            text-shadow: 0 0 10px rgba(255, 222, 89, 0.7);
+            animation: spin 2s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .race-track {
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(to right, #333, #666, #333);
+            position: relative;
+            margin: 30px 0;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #ffde59;
+        }
+        
+        .race-track::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 20px,
+                #ffde59 20px,
+                #ffde59 40px
+            );
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ffde59;
+            opacity: 0;
+            animation: confetti-fall 3s linear forwards;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(600px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Thank You Banner Styles */
+        #thankYouBanner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff5500, #ffde59, #1e90ff);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: bannerFade 3s ease forwards;
+        }
+        
+        @keyframes bannerFade {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            20% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            80% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.2);
+                display: none;
+            }
+        }
+        
+        #thankYouBanner h2 {
+            font-size: 5rem;
+            color: white;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+            margin-bottom: 30px;
+            animation: textPulse 1s infinite alternate;
+        }
+        
+        @keyframes textPulse {
+            from {
+                text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #ffde59, 0 0 40px #ffde59;
+            }
+            to {
+                text-shadow: 0 0 20px #fff, 0 0 30px #ff5500, 0 0 40px #ff5500, 0 0 50px #ff5500;
+            }
+        }
+        
+        #thankYouBanner p {
+            font-size: 2rem;
+            color: white;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+            max-width: 80%;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        #thankYouBanner .trophy {
+            font-size: 8rem;
+            animation: spin 3s linear infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            h2 {
+                font-size: 1.8rem;
+            }
+            
+            .character {
+                width: 130px;
+                height: 130px;
+            }
+            
+            .vs {
+                font-size: 2rem;
+                width: 60px;
+                height: 60px;
+            }
+            
+            .reason-box, .cry-box, .result-box {
+                font-size: 1.2rem;
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+                font-size: 1.1rem;
+            }
+            
+            #thankYouBanner h2 {
+                font-size: 3rem;
+            }
+            
+            #thankYouBanner p {
+                font-size: 1.5rem;
+            }
+            
+            #thankYouBanner .trophy {
+                font-size: 5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Thank You Banner -->
+    <div id="thankYouBanner">
+        <h2>THANK YOU FOR PLAYING!</h2>
+        <p>You've been a great racing official!</p>
+        <div class="trophy">🏆</div>
+    </div>
+    
+    <div class="container">
+        <div class="sound-control" id="soundControl">
+            <i>🔊</i>
+        </div>
+        
+        <div id="mainMenu" class="screen active">
+            <h1>Lightning McQueen vs Chick Hicks</h1>
+            <div class="race-track"></div>
+            <div class="characters">
+                <div class="character">
+                    <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/ed9c7a0e-2f2f-4e8d-9e7c-1a8e8a8d1b4d/dg5b2q6-3b8c4a68-4a5e-4dba-a1e6-7f4d0d1c0c66.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiJcL2ZcL2VkOWM3YTBlLTJmMmYtNGU4ZC05ZTdjLTFhOGU4YThkMWI0ZFwvZGc1YjJxNi0zYjhjNGE2OC00YTVlLTRkYmEtYTFlNi03ZjRkMGQxYzBjNjYucG5nIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.3zVn0B6Kp3j8FJp1w8XJxrUQb1fX5L7d4Yv4gZ4Q3v8U" alt="Lightning McQueen">
+                </div>
+                <div class="vs">VS</div>
+                <div class="character">
+                    <img src="https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/ed9c7a0e-2f2f-4e8d-9e7c-1a8e8a8d1b4d/dg5b2qg-5c7b9c18-0b26-4c5b-a7b3-7c5d3e7e9f2d.png?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1cm46YXBwOjdlMGQxODg5ODIyNjQzNzNhNWYwZDQxNWVhMGQyNmUwIiwiaXNzIjoidXJuOmFwcDo3ZTBkMTg4OTgyMjY0MzczYTVmMGQ0MTVlYTBkMjZlMCIsIm9iaiI6W1t7InBhdGgiOiJcL2ZcL2VkOWM3YTBlLTJmMmYtNGU4ZC05ZTdjLTFhOGU4YThkMWI0ZFwvZGc1YjJxZy01YzdiOWMxOC0wYjI2LTRjNWItYTdiMy03YzVkM2U3ZTlmMmQucG5nIn1dXSwiYXVkIjpbInVybjpzZXJ2aWNlOmZpbGUuZG93bmxvYWQiXX0.0YfRZ0zq2d6yU3YlQx2JQY1bVvZ6j7Lk8hF1r0gW4yQ" alt="Chick Hicks">
+                </div>
+            </div>
+            <div class="trophy">🏆</div>
+            <button id="startBtn" class="btn replay-btn">Start Game</button>
+        </div>
+        
+        <div id="gameScreen" class="screen">
+            <h2>Should Chick Hicks Be Grounded?</h2>
+            <div class="reason-box" id="reasonText"></div>
+            <div class="actions">
+                <button id="groundBtn" class="btn ground-btn">Ground Him!</button>
+                <button id="freeBtn" class="btn free-btn">Let Him Go</button>
+            </div>
+        </div>
+        
+        <div id="groundedScreen" class="screen">
+            <h2>Chick Hicks Has Been Grounded!</h2>
+            <div class="cry-box" id="cryText"></div>
+            <div class="actions">
+                <button id="replayBtn" class="btn replay-btn">Play Again</button>
+                <button id="quitBtn" class="btn quit-btn">Quit</button>
+            </div>
+        </div>
+        
+        <div id="freeScreen" class="screen">
+            <h2>Chick Hicks Got Away!</h2>
+            <div class="result-box" id="resultText"></div>
+            <div class="actions">
+                <button id="replayBtn2" class="btn replay-btn">Play Again</button>
+                <button id="quitBtn2" class="btn quit-btn">Quit</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="engineSound">
+        <source src="https://www.soundjay.com/vehicles/sounds/car-starting-01.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="crySound">
+        <source src="https://www.soundjay.com/misc/sounds/cartoon-sneezing-1.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="winSound">
+        <source src="https://www.soundjay.com/misc/sounds/cartoon-ta-da-1.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="loseSound">
+        <source src="https://www.soundjay.com/misc/sounds/fail-buzzer-01.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="applauseSound">
+        <source src="https://www.soundjay.com/misc/sounds/applause-01.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // DOM Elements
+        const mainMenu = document.getElementById('mainMenu');
+        const gameScreen = document.getElementById('gameScreen');
+        const groundedScreen = document.getElementById('groundedScreen');
+        const freeScreen = document.getElementById('freeScreen');
+        const startBtn = document.getElementById('startBtn');
+        const groundBtn = document.getElementById('groundBtn');
+        const freeBtn = document.getElementById('freeBtn');
+        const replayBtn = document.getElementById('replayBtn');
+        const replayBtn2 = document.getElementById('replayBtn2');
+        const quitBtn = document.getElementById('quitBtn');
+        const quitBtn2 = document.getElementById('quitBtn2');
+        const reasonText = document.getElementById('reasonText');
+        const cryText = document.getElementById('cryText');
+        const resultText = document.getElementById('resultText');
+        const soundControl = document.getElementById('soundControl');
+        const thankYouBanner = document.getElementById('thankYouBanner');
+        
+        // Audio Elements
+        const bgMusic = document.getElementById('bgMusic');
+        const engineSound = document.getElementById('engineSound');
+        const crySound = document.getElementById('crySound');
+        const winSound = document.getElementById('winSound');
+        const loseSound = document.getElementById('loseSound');
+        const applauseSound = document.getElementById('applauseSound');
+        
+        // Game state
+        let soundEnabled = true;
+        
+        // Reasons for grounding
+        const reasons = [
+            "Chick Hicks deliberately bumped Lightning McQueen off the track during the final lap!",
+            "Chick Hicks used illegal nitro boost to gain an unfair advantage!",
+            "Chick Hicks cut through the pit lane to avoid traffic!",
+            "Chick Hicks sabotaged McQueen's tires before the race!",
+            "Chick Hicks ignored multiple yellow flags during the race!",
+            "Chick Hicks sprayed oil on the track to make McQueen spin out!",
+            "Chick Hicks stole the Piston Cup trophy after losing the race!",
+            "Chick Hicks paid off officials to get a better starting position!",
+            "Chick Hicks used a hidden jet engine during qualifying!",
+            "Chick Hicks replaced McQueen's fuel with water!"
+        ];
+        
+        // Crying responses
+        const cries = [
+            "Waaaah! It's not fair! McQueen started it!",
+            "*Sobbing* But I just wanted to win! I'm sorry!",
+            "Nooo! Grounded? How will I ever race again?",
+            "Boo hoo! I promise I'll play fair next time!",
+            "This is the worst day ever! *Sniffles*",
+            "Why does everyone always pick on me? *Cries*",
+            "I'll be good, I swear! Please don't ground me!",
+            "You're just jealous of my racing skills! *Wails*",
+            "This is so unfair! McQueen cheats too!",
+            "My fans will miss me! *Sobs uncontrollably*"
+        ];
+        
+        // Free responses
+        const freeResponses = [
+            "Chick Hicks smirks and speeds away, already planning his next scheme!",
+            "Lightning McQueen shakes his head in disappointment as Chick escapes punishment.",
+            "Chick Hicks celebrates by doing donuts on the infield!",
+            "The racing officials sigh as another incident goes unpunished.",
+            "Chick Hicks laughs and promises to 'win clean' next time... but no one believes him.",
+            "McQueen vows to beat Chick Hicks fair and square in the next race!",
+            "Chick Hicks gives a sarcastic wave as he drives off scot-free.",
+            "The crowd boos as Chick Hicks avoids punishment once again.",
+            "Chick Hicks immediately starts bragging about getting away with it."
+        ];
+        
+        // Initialize the game
+        function initGame() {
+            // Show main menu
+            showScreen(mainMenu);
+            
+            // Start background music
+            if (soundEnabled) {
+                bgMusic.volume = 0.3;
+                bgMusic.play().catch(e => console.log("Audio play error:", e));
+            }
+            
+            // Event listeners
+            startBtn.addEventListener('click', startGame);
+            groundBtn.addEventListener('click', groundChick);
+            freeBtn.addEventListener('click', freeChick);
+            replayBtn.addEventListener('click', startGame);
+            replayBtn2.addEventListener('click', startGame);
+            quitBtn.addEventListener('click', showThankYou);
+            quitBtn2.addEventListener('click', showThankYou);
+            soundControl.addEventListener('click', toggleSound);
+        }
+        
+        // Show a specific screen
+        function showScreen(screen) {
+            mainMenu.classList.remove('active');
+            gameScreen.classList.remove('active');
+            groundedScreen.classList.remove('active');
+            freeScreen.classList.remove('active');
+            screen.classList.add('active');
+        }
+        
+        // Start the game
+        function startGame() {
+            // Generate a random reason
+            const randomReason = reasons[Math.floor(Math.random() * reasons.length)];
+            reasonText.textContent = randomReason;
+            
+            // Play engine sound
+            if (soundEnabled) {
+                engineSound.currentTime = 0;
+                engineSound.play();
+            }
+            
+            showScreen(gameScreen);
+        }
+        
+        // Ground Chick Hicks
+        function groundChick() {
+            // Generate a random cry
+            const randomCry = cries[Math.floor(Math.random() * cries.length)];
+            cryText.textContent = randomCry;
+            
+            // Play crying sound
+            if (soundEnabled) {
+                crySound.currentTime = 0;
+                crySound.play();
+                loseSound.play();
+            }
+            
+            createConfetti();
+            showScreen(groundedScreen);
+        }
+        
+        // Let Chick Hicks go free
+        function freeChick() {
+            // Generate a random result
+            const randomResult = freeResponses[Math.floor(Math.random() * freeResponses.length)];
+            resultText.textContent = randomResult;
+            
+            // Play win sound
+            if (soundEnabled) {
+                winSound.play();
+            }
+            
+            showScreen(freeScreen);
+        }
+        
+        // Toggle sound on/off
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = soundControl.querySelector('i');
+            
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                bgMusic.play().catch(e => console.log("Audio play error:", e));
+            } else {
+                icon.textContent = '🔇';
+                bgMusic.pause();
+            }
+        }
+        
+        // Create confetti effect
+        function createConfetti() {
+            const container = document.querySelector('.container');
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 60%)`;
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(confetti);
+                
+                // Remove confetti after animation completes
+                setTimeout(() => {
+                    confetti.remove();
+                }, 3000);
+            }
+        }
+        
+        // Show thank you banner and return to menu
+        function showThankYou() {
+            // Show the thank you banner
+            thankYouBanner.style.display = 'flex';
+            
+            // Play applause sound
+            if (soundEnabled) {
+                applauseSound.currentTime = 0;
+                applauseSound.play();
+            }
+            
+            // Start the animation
+            thankYouBanner.style.animation = 'none';
+            setTimeout(() => {
+                thankYouBanner.style.animation = 'bannerFade 3s ease forwards';
+            }, 10);
+            
+            // After 3 seconds, hide the banner and show the main menu
+            setTimeout(() => {
+                thankYouBanner.style.display = 'none';
+                showScreen(mainMenu);
+            }, 3000);
+        }
+        
+        // Initialize the game when the page loads
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
